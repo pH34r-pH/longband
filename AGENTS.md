@@ -21,6 +21,10 @@ Read [`docs/repository-map.md`](docs/repository-map.md) for the source-grounded 
 - Treat research, threat-model, protocol, and qualification records as historical evidence. Add corrections or superseding links only when the relationship is proven.
 - Use locked environments and the narrowest scoped map below. Do not call a passing fixture a production security proof.
 
+## Living specification
+
+Features mapped into the living [Specified Development](https://github.com/pH34r-pH/specified-development) layout keep their behavior in `spec/features/<feature>/index.md`, written in present tense, with `build/<feature>/plan.md` and `tests.md` beside it and `onboarding.json` recording the mapping. Today only [`agency-attempts`](spec/features/agency-attempts/index.md) (the Proof-of-Agency attempt state machine and its two challenge generators in `prototype/poa`) is mapped; every other area keeps its existing protocol, documentation and tests as authority. Change mapped behavior spec-first: edit the living specification, then the plan and test contract, then a failing test, then the code.
+
 ## Scoped maps
 
 - [`protocol/AGENTS.md`](protocol/AGENTS.md) — public protocol definitions.

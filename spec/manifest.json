@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "documents": {
+    "longband/overview": {
+      "path": "index.md",
+      "role": "overview",
+      "normative_dependencies": [],
+      "assets": [],
+      "visibility": "public"
+    },
+    "longband/agency-attempts": {
+      "path": "features/agency-attempts/index.md",
+      "role": "feature",
+      "normative_dependencies": [],
+      "assets": [],
+      "visibility": "public"
+    }
+  },
+  "features": {
+    "agency-attempts": {
+      "root": "longband/agency-attempts"
+    }
+  },
+  "assets": {}
+}

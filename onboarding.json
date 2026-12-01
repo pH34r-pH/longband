@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "kind": "brownfield-onboarding-record",
+  "repository": "pH34r-pH/longband",
+  "baseline_revision": "6cda61c08d48247bc2e423d8ffe3fb0945134fc9",
+  "areas": [
+    {
+      "feature_id": "agency-attempts",
+      "paths": [
+        "prototype/poa/src/longband_poa/core.py",
+        "prototype/poa/src/longband_poa/challenges.py"
+      ]
+    }
+  ],
+  "requirements": {
+    "agency-attempts#AA-FR-001": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-002": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "docs/repository-map.md"
+        },
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_bounds.py test_endpoint_identifier_length_is_bounded"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-003": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_bounds.py test_attempts_expire_and_are_evicted"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-004": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_bounds.py test_attempt_capacity_fails_closed_and_recovers"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-005": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_bounds.py test_submissions_must_be_short_scalars"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-006": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "docs/repository-map.md"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-007": {
+      "sources": [
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-008": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_core.py"
+        },
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-009": {
+      "sources": [
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/core.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-010": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/tests/test_properties.py test_state_integration_expected_is_derived_from_fresh_prompt"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/challenges.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-FR-011": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "prototype/poa/AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "prototype/poa/src/longband_poa/challenges.py"
+        }
+      ]
+    },
+    "agency-attempts#AA-SC-001": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "build/agency-attempts/tests.md"
+        }
+      ]
+    }
+  },
+  "known_defects": [],
+  "oracle": [
+    {
+      "case": "AA-001",
+      "requirements": [
+        "agency-attempts#AA-FR-001",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    },
+    {
+      "case": "AA-002",
+      "requirements": [
+        "agency-attempts#AA-FR-002",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    },
+    {
+      "case": "AA-003",
+      "requirements": [
+        "agency-attempts#AA-FR-003",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "prototype/poa/tests/test_bounds.py::test_attempts_expire_and_are_evicted"
+    },
+    {
+      "case": "AA-004",
+      "requirements": [
+        "agency-attempts#AA-FR-004",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "prototype/poa/tests/test_bounds.py::test_attempt_capacity_fails_closed_and_recovers"
+    },
+    {
+      "case": "AA-005",
+      "requirements": [
+        "agency-attempts#AA-FR-005",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "prototype/poa/tests/test_bounds.py::test_submissions_must_be_short_scalars (+1 more)"
+    },
+    {
+      "case": "AA-006",
+      "requirements": [
+        "agency-attempts#AA-FR-006",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    },
+    {
+      "case": "AA-007",
+      "requirements": [
+        "agency-attempts#AA-FR-007",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    },
+    {
+      "case": "AA-008",
+      "requirements": [
+        "agency-attempts#AA-FR-008",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "prototype/poa/tests/test_core.py::test_attempt_is_endpoint_bound_and_passes_all_steps (+1 more)"
+    },
+    {
+      "case": "AA-009",
+      "requirements": [
+        "agency-attempts#AA-FR-009",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    },
+    {
+      "case": "AA-010",
+      "requirements": [
+        "agency-attempts#AA-FR-010",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "prototype/poa/tests/test_properties.py::test_state_integration_expected_is_derived_from_fresh_prompt"
+    },
+    {
+      "case": "AA-011",
+      "requirements": [
+        "agency-attempts#AA-FR-011",
+        "agency-attempts#AA-SC-001"
+      ],
+      "expected_source": "accepted-spec"
+    }
+  ],
+  "acceptance": {
+    "state": "accepted",
+    "actor": "pH34r-pH",
+    "at": "2026-12-01T17:00:35Z"
+  },
+  "initial_gaps": [],
+  "spec_kit_layout": null
+}
