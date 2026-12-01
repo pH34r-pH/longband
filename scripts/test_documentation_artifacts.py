@@ -23,6 +23,16 @@ class DocumentationArtifactTests(unittest.TestCase):
         self.assertEqual([], check_paths(Path("."), [("A", "research/run/result.json")]))
         self.assertEqual([], check_paths(Path("."), [("A", "artifacts/run/receipt.txt")]))
 
+    def test_allows_only_living_specification_files_under_build(self):
+        for name in ("plan", "tests", "tasks"):
+            self.assertEqual([], check_paths(Path("."), [("A", f"build/agency-attempts/{name}.md")]))
+        for rejected in (
+            "build/agency-attempts/notes.md", "build/agency-attempts/plan.json", "build/agency-attempts/deep/plan.md",
+            "build/Agency_Attempts/plan.md", "build/plan.md", "build/agency-attempts/cache/tests.md",
+            "other/build/agency-attempts/plan.md",
+        ):
+            self.assertTrue(check_paths(Path("."), [("A", rejected)]), rejected)
+
     def test_allows_single_word_descriptive_name_but_rejects_issue_only(self):
         self.assertEqual([], check_paths(Path("."), [("A", "docs/architecture.md")]))
         self.assertEqual([], check_paths(Path("."), [("A", "docs/014-descriptive-topic.md")]))

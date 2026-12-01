@@ -56,6 +56,13 @@ jobs:
       - name: Run PoA checks
         working-directory: prototype/poa
         run: uv run --no-sync python -m pytest -q
+      - name: Specification layout and onboarding record
+        working-directory: .
+        run: |
+          python3 -m venv "$RUNNER_TEMP/specified-tools"
+          "$RUNNER_TEMP/specified-tools/bin/python" -m pip install --disable-pip-version-check --no-input "specified-development-tools[authoring] @ git+https://github.com/pH34r-pH/specified-development@460e6e1a7199fc6383ade68c727a72e4a4fb8ee7"
+          "$RUNNER_TEMP/specified-tools/bin/specified-check-layout" --root .
+          "$RUNNER_TEMP/specified-tools/bin/specified-onboarding" onboarding.json --root .
 
   relay:
     runs-on: ubuntu-latest

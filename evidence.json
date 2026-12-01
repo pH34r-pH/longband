@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "requirement-evidence",
+  "revision": "6cda61c08d48247bc2e423d8ffe3fb0945134fc9",
+  "features": [
+    "agency-attempts"
+  ],
+  "cases": {
+    "AA-001": {
+      "requirements": [
+        "agency-attempts#AA-FR-001",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-002": {
+      "requirements": [
+        "agency-attempts#AA-FR-002",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-003": {
+      "requirements": [
+        "agency-attempts#AA-FR-003",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-004": {
+      "requirements": [
+        "agency-attempts#AA-FR-004",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-005": {
+      "requirements": [
+        "agency-attempts#AA-FR-005",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-006": {
+      "requirements": [
+        "agency-attempts#AA-FR-006",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-007": {
+      "requirements": [
+        "agency-attempts#AA-FR-007",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-008": {
+      "requirements": [
+        "agency-attempts#AA-FR-008",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-009": {
+      "requirements": [
+        "agency-attempts#AA-FR-009",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-010": {
+      "requirements": [
+        "agency-attempts#AA-FR-010",
+        "agency-attempts#AA-SC-001"
+      ]
+    },
+    "AA-011": {
+      "requirements": [
+        "agency-attempts#AA-FR-011",
+        "agency-attempts#AA-SC-001"
+      ]
+    }
+  },
+  "tasks": {},
+  "results": null
+}

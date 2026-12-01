@@ -2,7 +2,10 @@
 **/target/
 **/__pycache__/
 **/*.egg-info/
-**/build/
+# Build output is ignored everywhere except the living specification's per-feature records.
+/build/*
+!/build/agency-attempts/
+/*/**/build/
 **/.irradiate/
 **/mutants/
 **/mutants.out/
