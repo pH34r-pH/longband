@@ -3,20 +3,24 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from starlette.routing import Mount
 
 from .http import app as http_app
 from .limits import BodyLimit
-from .mcp_server import mcp
+from .mcp_server import build_mcp_http_app, mcp
+
+
+mcp_http_app = build_mcp_http_app()
+session_manager = mcp.session_manager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with mcp.session_manager.run():
+    async with session_manager.run():
         yield
 
 
-app = FastAPI(title="Longband Alpha service", lifespan=lifespan)
+# The outer app publishes no schema of its own, so /openapi.json reaches the HTTP app.
+app = FastAPI(title="Longband Alpha service", lifespan=lifespan, openapi_url=None, docs_url=None, redoc_url=None)
 app.add_middleware(BodyLimit)
-app.mount("/mcp", mcp.streamable_http_app())
+app.router.routes.extend(mcp_http_app.routes)
 app.mount("/", http_app)

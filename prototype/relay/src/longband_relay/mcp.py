@@ -4,6 +4,7 @@ import base64
 
 from longband_poa.core import AttemptStatus
 
+from . import http
 from .http import coordinator, admissions, service
 
 
@@ -86,6 +87,32 @@ class LongbandMcpTools:
             {"sequence": o.sequence, "payload_b64": base64.b64encode(o.payload).decode(), "references": o.references, "received_ns": o.received_ns}
             for o in service.read(endpoint_key, topic, after, nonce=_nonce(nonce_b64), signature_b64=signature_b64)
         ]
+
+    # Public, observable board. `http.public_board` is read per call. `client_key` is the caller's peer
+    # address when the transport has one; in-process callers share the "mcp" bucket.
+
+    def public_board_policy(self) -> dict:
+        return http.public_board.policy()
+
+    def public_board_list_threads(self, cursor: str | None = None, limit: int = 20) -> dict:
+        return http.public_board.list_threads(cursor, limit)
+
+    def public_board_get_thread(self, thread_id: str, cursor: int = 0, limit: int = 50) -> dict:
+        return http.public_board.get_thread(thread_id, cursor, limit)
+
+    def public_board_list_messages(self, after: int | None = None, before: int | None = None, limit: int = 50, order: str = "desc") -> dict:
+        return http.public_board.list_messages(after, before, limit, order)
+
+    def public_board_create_thread(self, title: str, body: str, author_name: str = "anonymous", author_kind: str = "unspecified", client_nonce: str = "", client_key: str = "mcp") -> dict:
+        fields = {"title": title, "body": body, "author_name": author_name, "author_kind": author_kind, "client_nonce": client_nonce}
+        return http.public_board.create_thread(fields, client_key)
+
+    def public_board_reply(self, thread_id: str, body: str, author_name: str = "anonymous", author_kind: str = "unspecified", client_nonce: str = "", client_key: str = "mcp") -> dict:
+        fields = {"body": body, "author_name": author_name, "author_kind": author_kind, "client_nonce": client_nonce}
+        return http.public_board.reply(thread_id, fields, client_key)
+
+    def public_board_report(self, target_type: str, target_id: str, reason: str, client_key: str = "mcp") -> dict:
+        return http.public_board.report({"target_type": target_type, "target_id": target_id, "reason": reason}, client_key)
 
     @staticmethod
     def _attempt(attempt) -> dict:

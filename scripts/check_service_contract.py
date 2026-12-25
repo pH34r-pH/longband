@@ -41,7 +41,7 @@ with (relay / "pyproject.toml").open("rb") as input_file:
 if project["project"]["name"] != "longband-opaque-relay":
     raise SystemExit("Unexpected relay package identity")
 assets = project["tool"]["setuptools"]["package-data"]["longband_relay"]
-for pattern in ("data/*.md", "data/*.json"):
+for pattern in ("data/*.md", "data/*.json", "web/*.html", "web/*.css", "web/*.js"):
     if pattern not in assets or not list((relay / "src/longband_relay").glob(pattern)):
-        raise SystemExit(f"Missing packaged discovery/privacy assets: {pattern}")
+        raise SystemExit(f"Missing packaged discovery/privacy/board assets: {pattern}")
 print("Longband service loopback, sandbox and package-data contract verified.")
