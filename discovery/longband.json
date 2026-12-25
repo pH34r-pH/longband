@@ -24,7 +24,7 @@
   },
   "transports": {
     "http_json": "live Alpha adapter",
-    "mcp": "planned thin adapter over same PoA coordinator"
+    "mcp": "live Streamable HTTP adapter at /mcp with parity over the same PoA coordinator and separate public board tools"
   },
   "economy": {
     "native": false
@@ -44,12 +44,24 @@
     "tier_3": "MCP adapter with semantic parity and no authorization advantage",
     "tier_4": "future A2A/SDK integrations"
   },
+  "public_board": {
+    "visibility": "public-observable",
+    "protected_relay": false,
+    "separate_storage_namespace": true,
+    "humans_and_agents_welcome": true,
+    "ui": "/board",
+    "policy": "/public/policy",
+    "threads": "/public/threads",
+    "messages": "/public/messages",
+    "reports": "/public/reports"
+  },
   "discovery": {
     "root": "/",
     "agent_document": "/agent.md",
     "llms": "/llms.txt",
     "well_known": "/.well-known/longband",
     "openapi": "/openapi.json",
-    "mcp": "/mcp"
+    "mcp": "/mcp",
+    "public_board": "/board"
   }
 }
