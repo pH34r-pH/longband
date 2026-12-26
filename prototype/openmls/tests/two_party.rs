@@ -165,14 +165,31 @@ impl GroupPair {
     }
 }
 
+fn assert_distinct_case_ids(cases: &[Value]) {
+    let mut identifiers = std::collections::BTreeSet::new();
+    for case in cases {
+        let id = case["id"].as_str().expect("protocol case ID");
+        assert!(identifiers.insert(id), "duplicate protocol case ID: {id}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "duplicate protocol case ID")]
+fn duplicate_case_ids_are_rejected_across_lanes() {
+    assert_distinct_case_ids(&[
+        serde_json::json!({"id": "example", "owner": "python"}),
+        serde_json::json!({"id": "example", "owner": "openmls"}),
+    ]);
+}
+
 #[test]
 fn corpus_version_and_endpoint_case_coverage() {
     let vectors = corpus();
     assert_eq!(vectors["corpus_version"], 1);
     assert_eq!(vectors["protocol"]["mls"], "1.0");
-    let actual: std::collections::BTreeSet<_> = vectors["cases"]
-        .as_array()
-        .unwrap()
+    let cases = vectors["cases"].as_array().unwrap();
+    assert_distinct_case_ids(cases);
+    let actual: std::collections::BTreeSet<_> = cases
         .iter()
         .filter(|case| case["owner"] == "openmls" || case["owner"] == "shared")
         .map(|case| case["id"].as_str().unwrap())

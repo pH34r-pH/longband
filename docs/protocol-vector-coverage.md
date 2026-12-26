@@ -5,6 +5,13 @@ Longband Alpha and MLS 1.0. The protocol receipt records the test checkout SHA,
 corpus SHA-256, locked dependency digests, and the tool versions that ran each
 case. The checked-in corpus names the baseline revision used to define its cases.
 
+Case IDs must be unique across both lanes before filtering by owner. A shared
+case appears once in each receipt and counts once in the combined inventory.
+The receipt writer compares the corpus and each lane's lockfiles with the
+exact Git blobs. These files use LF on all platforms. If an older checkout
+still has CRLF, use a fresh checkout and run the tests again. Issue receipts
+only after the corresponding tests pass.
+
 | Boundary | Executable evidence | Scope |
 | --- | --- | --- |
 | Python PoA and admission | Ordered steps, terminal rejection after an out-of-order answer, exact covenant receipt, and expiry | In-process Alpha coordinator and endpoint admission |
