@@ -21,6 +21,7 @@ class ProtocolVectorReceiptTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.corpus = self.root / "corpus.json"
         self.output = self.root / "receipt.json"
+        self.drift = None
         (self.root / ".python-version").write_text(sys.version.split()[0], encoding="utf-8")
         for paths in receipt.LOCKS.values():
             for name in paths:
@@ -43,8 +44,18 @@ class ProtocolVectorReceiptTests(unittest.TestCase):
                     ("cargo", "--version"): "cargo synthetic"}
         args = ["protocol_vector_receipt.py", "--lane", lane, "--source-sha", SOURCE,
                 "--output", str(self.output)]
+
+        def committed(command, *, cwd):
+            self.assertEqual(cwd, self.root)
+            self.assertEqual(command[:3], ["git", "cat-file", "blob"])
+            revision, name = command[3].split(":", 1)
+            self.assertEqual(revision, SOURCE)
+            content = (cwd / name).read_bytes()
+            return content + b"\n" if name == self.drift else content
+
         with patch.object(receipt, "ROOT", self.root), patch.object(receipt, "CORPUS", self.corpus), \
                 patch.object(receipt, "output", side_effect=lambda *args: commands[args]), \
+                patch.object(receipt.subprocess, "check_output", side_effect=committed), \
                 patch.object(sys, "argv", args), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
             receipt.main()
@@ -100,6 +111,17 @@ class ProtocolVectorReceiptTests(unittest.TestCase):
             self.run_cli("openmls", raw.encode())
         self.assertEqual(failure.exception.code, 2)
         self.assertFalse(self.output.exists())
+
+    def test_clean_status_does_not_hide_different_checkout_bytes(self):
+        for lane, paths in receipt.LOCKS.items():
+            for name in (self.corpus.name, *paths):
+                with self.subTest(lane=lane, name=name):
+                    self.output.unlink(missing_ok=True)
+                    self.drift = name
+                    with self.assertRaises(SystemExit) as failure:
+                        self.run_cli(lane)
+                    self.assertEqual(failure.exception.code, 2)
+                    self.assertFalse(self.output.exists())
 
     def test_missing_case_list_fails_without_receipt(self):
         del self.data["cases"]

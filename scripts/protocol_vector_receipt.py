@@ -23,6 +23,14 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def checked_bytes(path, source):
+    name = path.relative_to(ROOT).as_posix()
+    data = path.read_bytes()
+    if data != subprocess.check_output(["git", "cat-file", "blob", f"{source}:{name}"], cwd=ROOT):
+        raise ValueError(f"protocol input differs from the committed bytes: {name}")
+    return data
+
+
 def unique_fields(pairs):
     fields = dict(pairs)
     if len(fields) != len(pairs):
@@ -71,11 +79,12 @@ def main():
     if python_version != pinned_python and not python_version.startswith(f"{pinned_python}."):
         parser.error(f"Python {python_version} does not match .python-version ({pinned_python})")
 
-    raw = CORPUS.read_bytes()
     try:
+        raw = checked_bytes(CORPUS, source)
         corpus = json.loads(raw, object_pairs_hook=unique_fields)
         cases = lane_cases(corpus, args.lane)
-    except (TypeError, ValueError) as exc:
+        locks = {path: sha256(checked_bytes(ROOT / path, source)) for path in LOCKS[args.lane]}
+    except (OSError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     versions = {"python": python_version}
     if args.lane == "python":
@@ -94,7 +103,7 @@ def main():
         "protocol": corpus["protocol"],
         "lane": args.lane,
         "toolchain": versions,
-        "locks_sha256": {path: sha256((ROOT / path).read_bytes()) for path in LOCKS[args.lane]},
+        "locks_sha256": locks,
         "cases": cases,
     }
     args.output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

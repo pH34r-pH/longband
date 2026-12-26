@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.fleet/**'
+      - '.gitattributes'
       - 'rust-toolchain.toml'
       - '.python-version'
       - '.github/workflows/requirements.yml'
