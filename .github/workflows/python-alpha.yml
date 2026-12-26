@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.fleet/**'
+      - '.gitattributes'
       - '.python-version'
       - 'rust-toolchain.toml'
       - '.github/workflows/requirements.yml'
@@ -17,6 +18,7 @@ on:
       - 'scripts/build_offline_package.py'
       - 'scripts/test_build_offline_package.py'
       - 'scripts/protocol_vector_receipt.py'
+      - 'scripts/test_protocol_vector_receipt.py'
       - 'scripts/analyze_network_capture.py'
       - 'scripts/test_analyze_network_capture.py'
       - '.github/workflows/python-alpha.yml'
@@ -82,6 +84,9 @@ jobs:
       - name: Run relay and shared vector checks without a Rust process
         working-directory: prototype/relay
         run: uv run --no-sync python -m pytest -q -m 'not openmls_process'
+      - name: Check protocol receipt case identities
+        working-directory: .
+        run: uv run --project prototype/relay --no-sync python -B -m unittest discover -s scripts -p test_protocol_vector_receipt.py
       - name: Record the Python protocol vector receipt
         run: >
           uv run --no-sync python ../../scripts/protocol_vector_receipt.py
