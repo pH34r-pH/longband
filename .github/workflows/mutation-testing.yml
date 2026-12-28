@@ -6,6 +6,7 @@ on:
       - 'prototype/poa/**'
       - 'prototype/relay/**'
       - 'prototype/openmls/**'
+      - 'protocol/vectors/state-v1.json'
       - 'rust-toolchain.toml'
       - '.github/workflows/mutation-testing.yml'
   workflow_dispatch:
@@ -108,9 +109,12 @@ jobs:
           # Whole-function replacements for fixture constructors cannot compile
           # because MlsGroup has no Default; the interactive CLI wrapper is
           # intentionally outside this unit-scoped mutation run.
+          # The crate's tests include the shared protocol corpus outside the
+          # Cargo workspace. Keep that layout in this disposable runner checkout.
           args=(
             --package longband-openmls-prototype
-            --jobs 2
+            --in-place
+            --jobs 1
             --timeout 180
             --output "$output"
             --cap-lints true
@@ -134,6 +138,7 @@ jobs:
           if [[ "$status" -ne 0 && "$status" -ne 2 ]]; then
             exit "$status"
           fi
+          git diff --exit-code HEAD -- .
           test -f "$output/mutants.out/outcomes.json"
           uv run --project reporting --no-sync python reporting/cargo_mutants_to_stryker.py \
             --input "$output/mutants.out/outcomes.json" \
