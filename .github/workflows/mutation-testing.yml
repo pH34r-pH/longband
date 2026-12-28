@@ -114,7 +114,6 @@ jobs:
           args=(
             --package longband-openmls-prototype
             --in-place
-            --jobs 1
             --timeout 180
             --output "$output"
             --cap-lints true
