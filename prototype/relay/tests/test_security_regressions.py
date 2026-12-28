@@ -249,3 +249,32 @@ def test_stores_enforce_the_same_limits(tmp_path):
         with pytest.raises(ValueError):
             relay.append("t", b"\x01", tuple(range(1, MAX_REFERENCES + 2)))
         assert not relay.read("t")
+
+
+def test_duplicate_and_overflow_references_fail_closed_on_sqlite(monkeypatch, tmp_path):
+    from longband_relay.sqlite_store import SqliteRelay
+
+    relay = SqliteRelay(tmp_path / "relay.sqlite3")
+    try:
+        coordinator = Coordinator([StateIntegration(), ConstraintRevision()])
+        admissions = AdmissionService(Covenant("test", "privacy norm"))
+        service = AdmittedRelay(relay, admissions, EndpointPossession())
+        for name, value in (("coordinator", coordinator), ("admissions", admissions), ("service", service)):
+            monkeypatch.setattr(http, name, value)
+        c = TestClient(http.app)
+        victim = Participant()
+        admit(c, victim)
+        assert write(c, victim, payload=b"first").status_code == 200
+
+        for bad_refs in ([1, 1], [1 << 63]):
+            response = write(c, victim, payload=b"bad", references=bad_refs)
+            assert response.status_code == 403
+            assert response.json() == {"detail": "Relay write rejected"}
+
+        for coerced_refs in ([True], ["1"], [1.0]):
+            response = write(c, victim, payload=b"coerced", references=coerced_refs)
+            assert response.status_code == 422
+
+        assert [obj.payload for obj in relay.read("secret-topic")] == [b"first"]
+    finally:
+        relay.close()

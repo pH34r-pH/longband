@@ -26,9 +26,16 @@ only after the corresponding tests pass.
 PoA cancellation, a durable coordinator or admission store, crash recovery for a
 partial relay write, and automated convergence among partitions need additional
 protocol design. OpenMLS fixtures exercise one cancellation and conflict path, a
-default replay policy, and test membership. A deployable endpoint client and
-independent operator-opacity evidence remain outside this corpus. [#12] tracks the
-independent review and deployment exercises.
+default replay policy, and test membership. Outside the unchanged v1 corpus
+inventory, local tests also cover expired pending-admission rejection,
+in-memory/SQLite reference parity (rejecting duplicate, non-integer, and
+out-of-range references before storage), tampered OpenMLS ciphertext,
+incompatible ciphersuites, wrong-recipient Welcome messages, post-reload replay
+rejection, and post-removal rejoin isolation. Both lanes assert the corpus
+`protocol.longband`, `protocol.mls`, and `baseline_source_revision` fields. A
+deployable endpoint client and independent operator-opacity evidence remain
+outside this corpus. [#12] tracks the independent review and deployment
+exercises.
 
 The [Python workflow](../.github/workflows/python-alpha.yml) runs the core vectors
 without a Rust subprocess, then runs the explicit Rust-process relay check with

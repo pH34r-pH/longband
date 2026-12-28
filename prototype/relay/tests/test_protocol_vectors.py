@@ -204,6 +204,9 @@ HANDLERS = {
 def test_corpus_version_and_python_case_coverage():
     assert CORPUS["corpus_version"] == 1
     assert CORPUS["protocol"]["longband"] == app.version
+    assert CORPUS["protocol"]["mls"] == "1.0"
+    baseline = CORPUS["baseline_source_revision"]
+    assert len(baseline) == 40 and all(ch in "0123456789abcdef" for ch in baseline)
     cases = CORPUS["cases"]
     assert len({case["id"] for case in cases}) == len(cases)
     assert all(case["owner"] in {"python", "openmls", "shared"} and case["start"] for case in cases)

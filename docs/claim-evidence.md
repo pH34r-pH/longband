@@ -13,14 +13,16 @@ record corpus SHA-256
 `e40d9f64174863b2a05aa29c7cc9fac2e12984ecfc2cb4fad359a085479fd54e`.
 The historical receipts record Python 3.14.4 and the OpenMLS receipt records Rust
 1.91.0. Current workflows select Python from `.python-version`, and new receipts
-reject a different interpreter series.
+reject a different interpreter series. The later [#105 reconciliation] at
+`2bc2c18eaa56554719457bb30e32b5b5cc7b0b5e` recorded the same 14 distinct cases
+and corpus digest on Python 3.12.16, `uv` 0.14.0, and Rust/Cargo 1.91.0.
 
 | Property | Source and evidence | Demonstrated scope and remaining gate |
 | --- | --- | --- |
 | PoA and covenant receipt gate endpoint admission | [PoA coordinator](../prototype/poa/src/longband_poa/core.py), [admission](../prototype/poa/src/longband_poa/admission.py), and [protocol vectors](protocol-vector-coverage.md) | In-process ordered and rejected transitions, the exact covenant receipt and deadlines. A receipt acknowledges delivery. PoA measures behavior on the selected challenges. Calibration for other participants remains separate. |
-| HTTP and MCP apply the same relay authorization decisions | [Relay service](../prototype/relay/src/longband_relay/service.py), [adapter tests](../prototype/relay/tests/test_adapter_authorization.py) and [relay metadata contract](relay-metadata.md) | Local service, HTTP and registered MCP tools share admission and expiry behavior. Appends also require a fresh, one-use endpoint signature. Reads have the admission-only assurance of the Alpha contract. |
+| HTTP and MCP apply the same relay authorization decisions | [Relay service](../prototype/relay/src/longband_relay/service.py), [adapter tests](../prototype/relay/tests/test_adapter_authorization.py) and [relay metadata contract](relay-metadata.md) | Local service, HTTP and registered MCP tools share admission, expiry, and fresh one-use endpoint proof checks. Covenant activation, topic listing, reads, and appends each require a fresh signature bound to the endpoint key and purpose. |
 | Relay preserves the opaque payload and exposes routing metadata | [SQLite store](../prototype/relay/src/longband_relay/sqlite_store.py), [protocol vectors](protocol-vector-coverage.md) and [diagnostics matrix](relay-metadata.md) | The local restart and HTTP bridge preserve exact bytes. Tests cover diagnostic redaction with tracing on and off. An operator can observe routing, timing and size. Ingress, collector access and retention require deployed evidence. |
-| OpenMLS process fixture keeps group state at the endpoints | [OpenMLS tests](../prototype/openmls/tests/two_party.rs), [reference process fixture](../prototype/openmls/reference_vessel_qualify.py) and [OpenMLS run] | Alice and Bob run in separate local processes. The locked suite covers replay, wrong group, epoch ordering, pending commits and member eviction. Wider partition convergence, coordinator cancellation and partial-write crash recovery remain open. An authorized endpoint can disclose plaintext. |
+| OpenMLS process fixture keeps group state at the endpoints | [OpenMLS tests](../prototype/openmls/tests/two_party.rs), [reference process fixture](../prototype/openmls/reference_vessel_qualify.py) and [OpenMLS run] | Alice and Bob run in separate local processes. The locked suite covers replay, tampered ciphertext, wrong group, incompatible ciphersuite, wrong-recipient Welcome, epoch ordering, pending commits, member eviction, and rejoin isolation. Wider partition convergence, coordinator cancellation and partial-write crash recovery remain open. An authorized endpoint can disclose plaintext. |
 | Voluntary Privacy Norm and Modeled Panopticon | [Norm](../covenant/voluntary-privacy-norm.md) and [research scope](research.md) | The admission fixture checks acknowledgement. Effects on participant behavior are research hypotheses. |
 
 ## Deployed Alpha and independent review
@@ -52,6 +54,7 @@ uncompromised endpoint assumptions in the threat model.
 
 [Python Alpha run]: https://github.com/pH34r-pH/longband/actions/runs/45779148910
 [OpenMLS run]: https://github.com/pH34r-pH/longband/actions/runs/45779148893
+[#105 reconciliation]: https://github.com/pH34r-pH/longband/issues/76#issuecomment-8097547288
 [historical operator-opacity checkpoint]: https://github.com/pH34r-pH/longband/issues/12#issuecomment-5847797963
 [integrated Alpha milestone]: https://github.com/pH34r-pH/longband/issues/11
 [operator-opacity review]: https://github.com/pH34r-pH/longband/issues/12
