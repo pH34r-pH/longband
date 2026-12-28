@@ -100,7 +100,7 @@ class AppendObject(BaseModel):
     signature_b64: Proof
     nonce_b64: Proof = ""
     payload_b64: Annotated[str, Field(max_length=(MAX_PAYLOAD_BYTES * 4) // 3 + 8)]
-    references: list[int] = Field(default_factory=list, max_length=MAX_REFERENCES)
+    references: list[StrictInt] = Field(default_factory=list, max_length=MAX_REFERENCES)
 
 
 def decode_nonce(nonce_b64: str) -> bytes:

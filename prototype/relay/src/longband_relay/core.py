@@ -6,6 +6,7 @@ import time
 MAX_TOPIC_CHARS = 256
 MAX_PAYLOAD_BYTES = 262_144
 MAX_REFERENCES = 64
+MAX_SEQUENCE = (1 << 63) - 1
 
 
 def validate_append(topic: str, payload: bytes, references: tuple[int, ...]) -> None:
@@ -19,6 +20,13 @@ def validate_append(topic: str, payload: bytes, references: tuple[int, ...]) -> 
         raise ValueError("opaque payload is too large")
     if len(references) > MAX_REFERENCES:
         raise ValueError("too many references")
+    seen: set[int] = set()
+    for reference in references:
+        if type(reference) is not int or reference < 1 or reference > MAX_SEQUENCE:
+            raise ValueError("reference must identify an existing relay object")
+        if reference in seen:
+            raise ValueError("duplicate references are not allowed")
+        seen.add(reference)
 
 
 @dataclass(frozen=True)

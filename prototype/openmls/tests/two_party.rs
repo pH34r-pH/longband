@@ -187,6 +187,14 @@ fn corpus_version_and_endpoint_case_coverage() {
     let vectors = corpus();
     assert_eq!(vectors["corpus_version"], 1);
     assert_eq!(vectors["protocol"]["mls"], "1.0");
+    assert_eq!(vectors["protocol"]["longband"], "0.1.0-alpha");
+    let baseline = vectors["baseline_source_revision"].as_str().unwrap();
+    assert_eq!(baseline.len(), 40);
+    assert!(
+        baseline
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    );
     let cases = vectors["cases"].as_array().unwrap();
     assert_distinct_case_ids(cases);
     let actual: std::collections::BTreeSet<_> = cases
@@ -457,4 +465,138 @@ fn mls_member_removed() {
             "inactive-receive-rejected",
         ],
     );
+}
+
+#[test]
+fn mls_tampered_ciphertext_preserves_group_state() {
+    let mut pair = joined_pair();
+    let epoch = pair.bob.epoch();
+    let mut tampered = pair.application(b"authenticated fixture");
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    assert!(
+        pair.bob
+            .process_message(&pair.bob_provider, protocol_message(&tampered))
+            .is_err()
+    );
+    assert_eq!(pair.bob.epoch(), epoch);
+    let valid = pair.application(b"untampered fixture");
+    pair.assert_opened(&valid, b"untampered fixture");
+}
+
+#[test]
+fn mls_incompatible_ciphersuite_and_wrong_recipient_welcome_rejected() {
+    let mut pair = joined_pair();
+    let epoch = pair.alice.epoch();
+    let other_suite = Ciphersuite::MLS_128_DHKEMX25519_CHACHA20POLY1305_SHA256_Ed25519;
+    let charlie_provider = OpenMlsRustCrypto::default();
+    let (charlie_cred, charlie_signer) = credential(b"charlie", other_suite, &charlie_provider);
+    let charlie_kp = KeyPackage::builder()
+        .build(other_suite, &charlie_provider, &charlie_signer, charlie_cred)
+        .unwrap();
+    assert!(
+        pair.alice
+            .add_members(
+                &pair.alice_provider,
+                &pair.alice_signer,
+                core::slice::from_ref(charlie_kp.key_package()),
+            )
+            .is_err()
+    );
+    assert_eq!(pair.alice.epoch(), epoch);
+
+    let (bob2_cred, bob2_signer) = credential(b"bob-second", SUITE, &pair.bob_provider);
+    let bob2_kp = KeyPackage::builder()
+        .build(SUITE, &pair.bob_provider, &bob2_signer, bob2_cred)
+        .unwrap();
+    let (_commit, welcome_out, _) = pair
+        .alice
+        .add_members(
+            &pair.alice_provider,
+            &pair.alice_signer,
+            core::slice::from_ref(bob2_kp.key_package()),
+        )
+        .unwrap();
+    let welcome_in =
+        MlsMessageIn::tls_deserialize_exact(welcome_out.tls_serialize_detached().unwrap()).unwrap();
+    let welcome = match welcome_in.extract() {
+        MlsMessageBodyIn::Welcome(welcome) => welcome,
+        _ => panic!("expected Welcome"),
+    };
+    let wrong_provider = OpenMlsRustCrypto::default();
+    assert!(
+        StagedWelcome::new_from_welcome(
+            &wrong_provider,
+            &MlsGroupJoinConfig::default(),
+            welcome,
+            Some(pair.alice.export_ratchet_tree().into()),
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn mls_removed_member_rejoin_rejects_pre_rejoin_messages() {
+    let mut pair = joined_pair();
+    let index = pair.bob.own_leaf_index();
+    let (remove_commit, _, _) = pair
+        .alice
+        .remove_members(&pair.alice_provider, &pair.alice_signer, &[index])
+        .unwrap();
+    pair.alice
+        .merge_pending_commit(&pair.alice_provider)
+        .unwrap();
+    pair.merge_bob(&remove_commit);
+    assert!(!pair.bob.is_active());
+
+    let while_removed = pair.application(b"sent while bob was removed");
+
+    let (rejoin_cred, rejoin_signer) = credential(b"bob-rejoin", SUITE, &pair.bob_provider);
+    let rejoin_kp = KeyPackage::builder()
+        .build(SUITE, &pair.bob_provider, &rejoin_signer, rejoin_cred)
+        .unwrap();
+    let (_add_commit, welcome_out, _) = pair
+        .alice
+        .add_members(
+            &pair.alice_provider,
+            &pair.alice_signer,
+            core::slice::from_ref(rejoin_kp.key_package()),
+        )
+        .unwrap();
+    pair.alice
+        .merge_pending_commit(&pair.alice_provider)
+        .unwrap();
+    // OpenMLS 0.9.0 rejects staging a Welcome while an inactive group with the same ID
+    // remains in local storage; delete the evicted record before processing the rejoin Welcome.
+    pair.bob.delete(pair.bob_provider.storage()).unwrap();
+    let welcome_in =
+        MlsMessageIn::tls_deserialize_exact(welcome_out.tls_serialize_detached().unwrap()).unwrap();
+    let welcome = match welcome_in.extract() {
+        MlsMessageBodyIn::Welcome(welcome) => welcome,
+        _ => panic!("expected Welcome"),
+    };
+    let mut bob_rejoined = StagedWelcome::new_from_welcome(
+        &pair.bob_provider,
+        &MlsGroupJoinConfig::default(),
+        welcome,
+        Some(pair.alice.export_ratchet_tree().into()),
+    )
+    .unwrap()
+    .into_group(&pair.bob_provider)
+    .unwrap();
+    assert!(
+        bob_rejoined
+            .process_message(&pair.bob_provider, protocol_message(&while_removed))
+            .is_err()
+    );
+    let post_rejoin = pair.application(b"post-rejoin fixture");
+    let opened = bob_rejoined
+        .process_message(&pair.bob_provider, protocol_message(&post_rejoin))
+        .unwrap();
+    match opened.into_content() {
+        ProcessedMessageContent::ApplicationMessage(msg) => {
+            assert_eq!(msg.into_bytes(), b"post-rejoin fixture");
+        }
+        _ => panic!("expected application message"),
+    }
 }

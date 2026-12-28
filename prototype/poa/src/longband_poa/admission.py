@@ -88,12 +88,14 @@ class AdmissionService:
         return admission
 
     def covenant(self, endpoint_key: str) -> Covenant:
+        self._prune(time.monotonic_ns())
         if endpoint_key not in self._pending and endpoint_key not in self._admissions:
             raise KeyError("endpoint has no admission")
         return self._covenant
 
     def acknowledge_covenant(self, endpoint_key: str, digest: str) -> Admission:
         """Activate the pending admission. Callers must have proven key possession."""
+        self._prune(time.monotonic_ns())
         current = self._pending[endpoint_key]
         if digest != current.covenant_digest:
             raise ValueError("covenant digest mismatch")

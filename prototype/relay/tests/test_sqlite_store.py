@@ -67,3 +67,19 @@ def test_sqlite_topic_discovery_uses_routing_metadata_only(tmp_path):
     assert topics[0].latest_sequence == latest.sequence
     assert topics[0].last_activity_ns == latest.received_ns
     relay.close()
+
+
+def test_stores_reject_duplicate_and_non_integer_references_consistently(tmp_path):
+    from longband_relay import OpaqueRelay
+
+    stores = [OpaqueRelay(), SqliteRelay(tmp_path / "parity.db")]
+    try:
+        for relay in stores:
+            first = relay.append("alpha", b"seed")
+            assert first.sequence == 1
+            for bad_refs in ((1, 1), (True,), (1.0,), (1.5,), ("1",), (0,), (-1,), (1 << 63,)):
+                with pytest.raises(ValueError):
+                    relay.append("alpha", b"rejected", bad_refs)
+            assert relay.read("alpha") == (first,)
+    finally:
+        stores[1].close()

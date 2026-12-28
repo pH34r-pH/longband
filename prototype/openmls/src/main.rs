@@ -160,12 +160,13 @@ fn consume_two_phase(state_path: &str, message_path: &str) {
     let mut bob = MlsGroup::load(provider.storage(), &group_id).unwrap().expect("Bob group state");
     let message = unhex(fs::read_to_string(message_path).unwrap().trim());
     assert!(!message.windows(plaintext.len()).any(|w| w == plaintext));
-    let inbound = MlsMessageIn::tls_deserialize_exact(message).expect("returned bytes must be serialized MLS");
+    let inbound = MlsMessageIn::tls_deserialize_exact(message.clone()).expect("returned bytes must be serialized MLS");
     let processed = bob.process_message(&provider, inbound.try_into_protocol_message().unwrap()).unwrap();
     match processed.into_content() {
         ProcessedMessageContent::ApplicationMessage(m) => assert_eq!(m.into_bytes(), plaintext),
         _ => panic!("expected application message"),
     }
+    assert!(process_application_message(&provider, &mut bob, message).is_none(), "replayed message after reload must be rejected");
     println!("two-phase OpenMLS endpoint validation passed");
 }
 
