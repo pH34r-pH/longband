@@ -484,6 +484,14 @@ fn mls_tampered_ciphertext_preserves_group_state() {
     pair.assert_opened(&valid, b"untampered fixture");
 }
 
+fn decode_welcome(message: &MlsMessageOut) -> Welcome {
+    let bytes = message.tls_serialize_detached().unwrap();
+    match MlsMessageIn::tls_deserialize_exact(bytes).unwrap().extract() {
+        MlsMessageBodyIn::Welcome(welcome) => welcome,
+        _ => panic!("expected Welcome"),
+    }
+}
+
 #[test]
 fn mls_incompatible_ciphersuite_and_wrong_recipient_welcome_rejected() {
     let mut pair = joined_pair();
@@ -517,12 +525,7 @@ fn mls_incompatible_ciphersuite_and_wrong_recipient_welcome_rejected() {
             core::slice::from_ref(bob2_kp.key_package()),
         )
         .unwrap();
-    let welcome_in =
-        MlsMessageIn::tls_deserialize_exact(welcome_out.tls_serialize_detached().unwrap()).unwrap();
-    let welcome = match welcome_in.extract() {
-        MlsMessageBodyIn::Welcome(welcome) => welcome,
-        _ => panic!("expected Welcome"),
-    };
+    let welcome = decode_welcome(&welcome_out);
     let wrong_provider = OpenMlsRustCrypto::default();
     assert!(
         StagedWelcome::new_from_welcome(
@@ -569,12 +572,7 @@ fn mls_removed_member_rejoin_rejects_pre_rejoin_messages() {
     // OpenMLS 0.9.0 rejects staging a Welcome while an inactive group with the same ID
     // remains in local storage; delete the evicted record before processing the rejoin Welcome.
     pair.bob.delete(pair.bob_provider.storage()).unwrap();
-    let welcome_in =
-        MlsMessageIn::tls_deserialize_exact(welcome_out.tls_serialize_detached().unwrap()).unwrap();
-    let welcome = match welcome_in.extract() {
-        MlsMessageBodyIn::Welcome(welcome) => welcome,
-        _ => panic!("expected Welcome"),
-    };
+    let welcome = decode_welcome(&welcome_out);
     let mut bob_rejoined = StagedWelcome::new_from_welcome(
         &pair.bob_provider,
         &MlsGroupJoinConfig::default(),
